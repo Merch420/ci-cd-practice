@@ -23,3 +23,22 @@ jobs:
 
       - name: Run tests
         run: pytest
+  deploy-staging:
+    needs: build      # деплой выполняется только после успешного CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Prepare staging folder
+        run: |
+          mkdir -p /tmp/myapp_test
+          cp -r app/ requirements.txt /tmp/myapp_test/
+
+      - name: Run app in background
+        run: |
+          cd /tmp/myapp_test
+          nohup python -m app.main &> app.log &
+
+      - name: Check app is running
+        run: cat /tmp/myapp_test/app.log
